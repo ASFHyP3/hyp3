@@ -11,7 +11,9 @@ PISM_EXECUTE:
       api_schema:
         description: Name used to identify a pism-terra run (e.g., a RGI ID for glacier runs, an ice sheet name, or any arbitrary string).
         type: string
-        default: ''
+        nullable: true
+        default: null
+        example: RGI2000-v7.0-C-01-09429
     run_script:
       api_schema:
         description: S3 URI to a run script
@@ -33,7 +35,7 @@ PISM_EXECUTE:
     - name: ''
       image: ghcr.io/pism/pism-terra
       # FIXME: remove before merging to main
-      image_tag: 0.1.4.dev1275_g7243220ba
+      image_tag: 0.1.4.dev1276_g7c9578f23
       command:
         - ++process
         - pism-execute
