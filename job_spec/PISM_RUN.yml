@@ -18,7 +18,9 @@ PISM_RUN:
       api_schema:
         description: The name to use for this pism-terra run, such as the RGI Glacier Complex ID when simulating glaciers.
         type: string
-        default: ''
+        nullable: true
+        default: null
+        example: RGI2000-v7.0-C-01-09429
     pism_config:
       api_schema:
         description: URI to a PISM config file or the path to one bundled within the pism-terra package
@@ -93,6 +95,8 @@ PISM_RUN:
         - Ref::domain
         - ++direction
         - Ref::direction
+        - ++run-name
+        - Ref::run_name
         - Ref::pism_config
         - Ref::run_template
         - Ref::uq_config
@@ -114,8 +118,6 @@ PISM_RUN:
         - Ref::posterior_file
         - --pism-config-cdl
         - Ref::pism_config_cdl
-        - --run-name
-        - Ref::run_name
         # hard code these to ensure cloud structure works as expected
         - --output-path
         - /home/worker/work
