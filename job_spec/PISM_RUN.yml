@@ -91,7 +91,7 @@ PISM_RUN:
     - name: ''
       image: ghcr.io/pism/pism-terra
       # FIXME: remove before merging to main
-      image_tag: 0.1.4.dev1276_g7c9578f23
+      image_tag: 0.1.4.dev1277_g95b0804b1
       command:
         - ++domain
         - Ref::domain
