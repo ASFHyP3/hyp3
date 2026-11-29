@@ -97,6 +97,8 @@ PISM_RUN:
         - Ref::domain
         - ++direction
         - Ref::direction
+        - ++run-name
+        - Ref::run_name
         - Ref::pism_config
         - Ref::run_template
         - Ref::uq_config
@@ -118,8 +120,6 @@ PISM_RUN:
         - Ref::posterior_file
         - --pism-config-cdl
         - Ref::pism_config_cdl
-        - --run-name
-        - Ref::run_name
         # hard code these to ensure cloud structure works as expected
         - --output-path
         - /home/worker/work

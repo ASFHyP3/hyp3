@@ -39,6 +39,8 @@ PISM_EXECUTE:
       command:
         - ++process
         - pism-execute
+        - ++run-name
+        - Ref::run_name
         - Ref::run_script
         - --bucket
         - Ref::bucket
@@ -46,8 +48,6 @@ PISM_EXECUTE:
         - Ref::bucket_prefix
         - --domain
         - Ref::domain
-        - --run-name
-        - Ref::run_name
       secrets:
         - CDS_API_URL
         - CDS_API_KEY
