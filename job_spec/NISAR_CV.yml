@@ -2,9 +2,7 @@ NISAR_CV:
   required_parameters:
     - start_date
     - end_date
-    - relative_orbit
-    - orbit_direction
-    - frame_number
+    - stack_id
   parameters:
     start_date:
       api_schema:
@@ -18,28 +16,15 @@ NISAR_CV:
         type: string
         format: date
         example: "2026-08-12"
-    relative_orbit:
+    stack_id:
       api_schema:
-        description: NISAR relative orbit number.
-        type: integer
-        minimum: 1
-        maximum: 173
-        example: 148
-    orbit_direction:
-      api_schema:
-        description: NISAR orbit direction parameter. A = Ascending, D = Descending
+        description: "NISAR stack id, in format REL_P_FRM, where\n
+        -REL represents relative orbit number, from 001-173\n
+        -P represents orbit direction, A or D for Ascending or Descending\n
+        -FRM is the frame number, from 001-176",
         type: string
-        enum:
-          - A
-          - D
-        example: A
-    frame_number:
-      api_schema:
-        description: NISAR track frame number containing scene.
-        type: integer
-        minimum: 1
-        maximum: 176
-        example: 24
+        pattern: "^[0-9]{3}_[AD]_[0-9]{3}$"
+        example: "148_A_024"
     pol:
       api_schema:
         description: Polarization of input granules to use.
@@ -92,9 +77,7 @@ NISAR_CV:
       command:
         - Ref::start_date
         - Ref::end_date
-        - Ref::relative_orbit
-        - Ref::orbit_direction
-        - Ref::frame_number
+        - Ref::stack_id
         - --pol
         - Ref::pol
         - --subset
