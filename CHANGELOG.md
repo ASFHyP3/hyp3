@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - You can optionally specify a `run_name`, which takes place of the `rgi_id` parameter in `PISM_GLACIER_RUN`
   - The `--output-path` and `--data-path` arguments have been hard-coded to a specific directory to ensure a consistent PISM directory structure for PISM-Cloud
 - The `PISM_EXECUTE` job spec now accepts a `domain` parameter and `run_name` parameter which are used to ensure the expected PISM directory structure is present when executing a PISM simulation.
+- NISAR CV now accepts a single stack id parameter instead of separate relative orbit, orbit direction, and frame number parameters.
 
 ## [10.19.1]
 
