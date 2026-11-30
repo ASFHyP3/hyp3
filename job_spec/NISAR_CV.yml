@@ -43,7 +43,7 @@ NISAR_CV:
       api_schema:
         description: Choose whether to generate a crop area classification map. If False, only a coefficient of variation file is created.
         type: boolean
-        default: false
+        default: true
     cv_threshold:
       api_schema:
         description: Coefficient of variation threshold to use for crop area classification.
