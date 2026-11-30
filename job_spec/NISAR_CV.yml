@@ -21,7 +21,7 @@ NISAR_CV:
         description: "NISAR stack id, in format REL_P_FRM, where\n
         -REL represents relative orbit number, from 001-173\n
         -P represents orbit direction, A or D for Ascending or Descending\n
-        -FRM is the frame number, from 001-176",
+        -FRM is the frame number, from 001-176"
         type: string
         pattern: "^[0-9]{3}_[AD]_[0-9]{3}$"
         example: "148_A_024"
