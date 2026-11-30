@@ -23,7 +23,7 @@ NISAR_CV:
         -P represents orbit direction, A or D for Ascending or Descending\n
         -FRM is the frame number, from 001-176"
         type: string
-        pattern: "^[0-9]{3}_[AD]_[0-9]{3}$"
+        pattern: "^[0-9]{1,3}_[AD]_[0-9]{1,3}$"
         example: "148_A_024"
     pol:
       api_schema:
