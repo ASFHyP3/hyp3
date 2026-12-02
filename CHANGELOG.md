@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Added the new `AUTORIFT_JULIA` job spec to ITS_LIVE deployments and `set_batch_overrides.py`.
 - Added the new `GLACIER_MELT_STITCHING` job spec to the hyp3-beta and hyp3-beta-test deployments.
+- Added optional `start_date` and `end_date` parameters to the `SRG_TS` job spec to use only the GSLCs acquired in that time window.
 
 ### Changed
 - ITS_LIVE deployments now use `r9gd` instance families by default and the `r6id,r6idn,r8id,r8idn` instance families for intel environments.
