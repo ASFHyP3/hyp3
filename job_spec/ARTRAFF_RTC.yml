@@ -10,7 +10,7 @@ ARTRAFF_RTC:
         default: CAPELLA
         enum:
           - CAPELLA
-#          - ICEYE
+          - ICEYE
 #          - S1
           - UMBRA
     granule:
