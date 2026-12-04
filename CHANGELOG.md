@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [10.19.3]
+
+### Changed
+- Increased memory allocation for NISAR_CV jobs to 63,500 MB.
+- Increased the max vCPUs in hyp3-its-live-test to 2000 and increased the product lifetime to 90 days.
+- Updated the ItsLiveOffsetProduction.jl image tag for AUTORIFT_JULIA jobs to v0.7.0.
+
 ## [10.19.2]
 
 ### Added

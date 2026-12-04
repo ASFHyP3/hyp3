@@ -109,7 +109,7 @@ AUTORIFT_JULIA:
   steps:
     - name: ''
       image: ghcr.io/alex-s-gardner/itsliveoffsetproduction.jl
-      image_tag: 'v0.6.3'  # No trust.
+      image_tag: 'v0.7.0'  # No trust.
       command:
         - --bucket
         - Ref::bucket

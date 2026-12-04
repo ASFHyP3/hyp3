@@ -97,7 +97,7 @@ NISAR_CV:
       timeout: 10800
       compute_environment: Default
       vcpu: 1
-      memory: 30500
+      memory: 63500
       secrets:
         - EARTHDATA_USERNAME
         - EARTHDATA_PASSWORD
