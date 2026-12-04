@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Increased the max vCPUs in hyp3-its-live-test to 2000 and increased the product lifetime to 90 days.
 - Updated the ItsLiveOffsetProduction.jl image tag for AUTORIFT_JULIA jobs to v0.7.0.
 
+### Fixed
+- Submitting a job with a user `bucket` and `bucket_prefix` but no `name` no longer returns an HTTP 500 error. A `bucket_prefix` that refers to `{name}` on a job without a name, or to an unknown field, now returns an HTTP 400 error.
+
 ## [10.19.2]
 
 ### Added
