@@ -65,7 +65,7 @@ jobs:
             domain: hyp3-its-live-test.asf.alaska.edu
             template_bucket: cf-templates-3o5lnspmwmzg-us-west-2
             image_tag: test
-            product_lifetime_in_days: 14
+            product_lifetime_in_days: 90
             default_credits_per_user: 0
             default_application_status: APPROVED
             cost_profile: DEFAULT
@@ -76,8 +76,8 @@ jobs:
               job_spec/ITS_LIVE_CROP_BULK.yml
               job_spec/ITS_LIVE_META_BULK.yml
             instance_types: r9gd
-            default_max_vcpus: 640  # Max: 10,406
-            expanded_max_vcpus: 640  # Max: 10,406
+            default_max_vcpus: 2000  # Max: 10,406
+            expanded_max_vcpus: 2000  # Max: 10,406
             required_surplus: 0
             security_environment: JPL-public
             same_account_publishing: false
