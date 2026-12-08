@@ -12,6 +12,7 @@ from dynamo.exceptions import (
     CustomPrefixForDefaultBucketError,
     InsufficientCreditsError,
     InvalidApplicationStatusError,
+    InvalidBucketPrefixError,
     NotStartedApplicationError,
     PendingApplicationError,
     RejectedApplicationError,
@@ -85,6 +86,19 @@ def _raise_for_application_status(application_status: str, user_id: str) -> None
         raise InvalidApplicationStatusError(user_id, application_status)
 
 
+def _format_bucket_prefix(prefix: str, job_id: str, name: str | None) -> str:
+    fields = {'job_id': job_id}
+    if name is not None:
+        fields['name'] = name
+    try:
+        return prefix.format(**fields)
+    except (KeyError, IndexError) as e:
+        raise InvalidBucketPrefixError(
+            f'Invalid bucket prefix: {prefix!r} refers to {e}, which is not available. '
+            'The supported fields are {job_id} and {name} (only for jobs that have a name).'
+        ) from e
+
+
 def _handle_content_bucket(job: dict) -> dict:
     content_bucket = environ['CONTENT_BUCKET']
     example_bucket = 'my-example-bucket'
@@ -94,7 +108,7 @@ def _handle_content_bucket(job: dict) -> dict:
     prefix = job.get('bucket_prefix', '')
 
     if user_bucket and user_bucket not in [content_bucket, example_bucket]:
-        job['bucket_prefix'] = prefix.format(job_id=job_id, name=job['name']) if prefix else job_id
+        job['bucket_prefix'] = _format_bucket_prefix(prefix, job_id, job.get('name')) if prefix else job_id
     else:
         if prefix and prefix != '{job_id}':
             raise CustomPrefixForDefaultBucketError(
