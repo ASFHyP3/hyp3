@@ -35,7 +35,7 @@ jobs:
               job_spec/ARIA_S1_GUNW.yml
               job_spec/OPERA_DISP_TMS.yml
             instance_types: r8id.xlarge,r8id.2xlarge,r8id.4xlarge,r8id.8xlarge,r8id.12xlarge,r8id.16xlarge
-            default_max_vcpus: 1000
+            default_max_vcpus: 1300
             expanded_max_vcpus: 2000
             required_surplus: 2000
             security_environment: EDC
