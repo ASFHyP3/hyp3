@@ -145,7 +145,7 @@ def organize_files_tags(s3_objects: list[S3Object], bucket: str) -> OrganizedFil
     }
 
 
-def get_s3_object_for(asset: pystac.Asset) -> S3Object:
+def get_s3_object_for_asset(asset: pystac.Asset) -> S3Object:
     s3_path = Path(asset.extra_fields['alternate']['s3']['href'].removeprefix('s3://'))
     size = asset.extra_fields['file:size']
 
@@ -155,8 +155,28 @@ def get_s3_object_for(asset: pystac.Asset) -> S3Object:
     return {'Key': key, 'Size': size}
 
 
+def get_stac_product(stac_item: pystac.Item, bucket: str) -> ProductFile:
+
+    stac_url = None
+    stac_s3 = None
+    for link in stac_item.links:
+        if link.rel == 'self':
+            stac_url = link.href
+        elif link.rel == 'alternate':
+            stac_s3 = link.href
+    if stac_url is None:
+        raise ValueError("STAC item has no link with rel 'self'.")
+    if stac_s3 is None:
+        raise ValueError("STAC item has no link with rel 'alternate'.")
+    s3_path = Path(stac_s3.removeprefix('s3://'))
+    key = str(s3_path.relative_to(bucket))
+    object_summary = S3_CLIENT.ObjectSummary(bucket, key)
+    size = object_summary.size
+    return {'url': stac_url, 'size': size, 'filename': s3_path.name, 's3': {'bucket': bucket, 'key': key}}
+
+
 def organize_files_stac(stac_item: pystac.Item, bucket: str) -> StacFiles:
-    files: list[ProductFile] = []
+    files: list[ProductFile] = [get_stac_product(stac_item, bucket)]
     browse_images: list[str] = []
     thumbnail_images: list[str] = []
 
@@ -168,7 +188,7 @@ def organize_files_stac(stac_item: pystac.Item, bucket: str) -> StacFiles:
         if not roles:
             continue
 
-        s3_object = get_s3_object_for(asset)
+        s3_object = get_s3_object_for_asset(asset)
         key = s3_object['Key']
 
         if is_absolute_url(asset.href):

@@ -318,6 +318,20 @@ def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
     assert get_files.get_stac_json(s3_objects, 'myBucket') is None
 
 
+def test_get_stac_product(stac_nisar_cv):
+    bucket = 'myBucket'
+    with Path.open(stac_nisar_cv) as stac_file:
+        stac_item = pystac.Item.from_dict(json.load(stac_file))
+    stac_product = get_files.get_stac_product(stac_item, bucket)
+    expected_stac_product = {
+        'url': stac_nisar_cv,
+        's3': 's3://myBucket/nisar-cv.stac.json',
+        'size': 3898,
+        'filename': 'nisar-cv.stac.json',
+    }
+    assert stac_product == expected_stac_product
+
+
 def test_organize_files_stac(s3_stubber, stac_nisar_cv):
     item = pystac.Item.from_file(str(stac_nisar_cv))
 
@@ -329,8 +343,8 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
     base = 'https://myBucket.s3.myRegion.amazonaws.com/test-stac'
     prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
 
-    def product(suffix: str, size: int) -> get_files.ProductFile:
-        filename = f'{prefix}_{suffix}.tif'
+    def product(suffix: str, size: int, ext='.tif') -> get_files.ProductFile:
+        filename = f'{prefix}_{suffix}{ext}'
         return {
             'url': f'{base}/{filename}',
             'size': size,
@@ -340,6 +354,7 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
 
     expected: get_files.StacFiles = {
         'files': [
+            product('nisar-cv.stac', 3898, ext='.json'),
             product('CV', 20504873),
             product('CV_100m', 619057),
             product('NVALID', 32621),
