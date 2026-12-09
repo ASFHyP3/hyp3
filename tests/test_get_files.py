@@ -326,7 +326,7 @@ def test_get_stac_product(stac_nisar_cv):
     expected_stac_product = {
         'url': 'https://nisar-cv.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json"',
         's3': {'bucket': 'nisar-cv', 'key': 'test/nisar-cv-test.stac.json'},
-        'size': 3898,
+        'size': 4405,
         'filename': 'nisar-cv-test.stac.json',
     }
     assert stac_product == expected_stac_product
@@ -354,7 +354,7 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
 
     expected: get_files.StacFiles = {
         'files': [
-            product('nisar-cv-test.stac', 3898, ext='.json'),
+            product('nisar-cv-test.stac', 4405, ext='.json'),
             product('CV', 20504873),
             product('CV_100m', 619057),
             product('NVALID', 32621),
