@@ -436,10 +436,10 @@ def test_lambda_handler_itslive_stac(monkeypatch, stac_itslive: Path):
         return MockS3Client()
 
     class MockS3Client:
-        def mock_list_objects(self, Bucket: str, Prefix: str):
+        def list_objects_v2(self, Bucket: str, Prefix: str):
             return {'Contents': [{'Key': stac_itslive.name}]}
 
-        def mock_get_object(self, Bucket: str, Key: str):
+        def get_object(self, Bucket: str, Key: str):
             with Path.open(stac_itslive) as stac_file:
                 stac_json = json.load(stac_file)
             return {'Body': stac_json}
