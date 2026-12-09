@@ -215,11 +215,13 @@ def get_stac_json(s3_objects: list[S3Object], bucket: str) -> pystac.Item | None
 
     return stac_item
 
+
 def get_stac_href(stac_item: pystac.Item) -> str:
     for link in stac_item.links:
         if link.rel == 'self':
             return link.href
     raise ValueError("No link with rel 'self' found! Cannot link to STAC item")
+
 
 def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
     files = organize_files_tags(s3_objects, bucket)
