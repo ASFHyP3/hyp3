@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from unittest.mock import patch
 
+import boto3
 import pystac
 import pytest
 from botocore.response import StreamingBody
@@ -411,6 +412,70 @@ def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
     # Relative hrefs are resolved through get_download_url
     assert urls_by_filename[f'{prefix}_CV.tif'] == f'{base}/{prefix}_CV.tif'
     assert result['browse_images'][1] == f'{base}/{prefix}_CROP_100m.tif'
+
+
+def test_lambda_handler_nisar_cv_stac(monkeypatch, stac_nisar_cv: Path):
+    def mock_service():
+        return MockS3Client()
+
+    class MockS3Client:
+        def mock_list_objects(self, Bucket: str, Prefix: str):
+            return {'Contents': [{'Key': stac_nisar_cv.name}]}
+
+        def mock_get_object(self, Bucket: str, Key: str):
+            with Path.open(stac_nisar_cv) as stac_file:
+                stac_json = json.load(stac_file)
+            return {'Body': stac_json}
+
+    monkeypatch.setattr(boto3, 'client', lambda: mock_service())
+
+    event = {'job_id': 'myJobId', 'bucket': 'myBucket', 'bucket_prefix': 'myJobId'}
+
+    with patch('dynamo.jobs.update_job') as mock_update_job:
+        get_files.lambda_handler(event, {})
+        mock_update_job.assert_called_once_with(
+            {
+                'stac_item': Path(__file__).parent / 'assets' / 'stac' / 'nisar-cv.stac.json',
+                'job_id': 'myJobId',
+                'expiration_time': '2020-01-01T00:00:00+00:00',
+                'files': [],
+                'browse_images': [],
+                'thumbnail_images': [],
+                'logs': [],
+            }
+        )
+
+
+def test_lambda_handler_itslive_stac(monkeypatch, stac_itslive: Path):
+    def mock_service():
+        return MockS3Client()
+
+    class MockS3Client:
+        def list_objects_v2(self, Bucket: str, Prefix: str):
+            return {'Contents': [{'Key': stac_itslive.name}]}
+
+        def get_object(self, Bucket: str, Key: str):
+            with Path.open(stac_itslive) as stac_file:
+                stac_json = json.load(stac_file)
+            return {'Body': stac_json}
+
+    monkeypatch.setattr(get_files, 'S3_CLIENT', mock_service)
+
+    event = {'job_id': 'myJobId', 'bucket': 'myBucket', 'bucket_prefix': 'myJobId'}
+
+    with patch('dynamo.jobs.update_job') as mock_update_job:
+        get_files.lambda_handler(event, {})
+        mock_update_job.assert_called_once_with(
+            {
+                'stac_item': Path(__file__).parent / 'assets' / 'stac' / 'itslive.stac.json',
+                'job_id': 'myJobId',
+                'expiration_time': '2020-01-01T00:00:00+00:00',
+                'files': [],
+                'browse_images': [],
+                'thumbnail_images': [],
+                'logs': [],
+            }
+        )
 
 
 @pytest.fixture

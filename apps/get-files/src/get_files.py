@@ -234,8 +234,15 @@ def get_stac_json(s3_objects: list[S3Object], bucket: str) -> pystac.Item | None
     return stac_item
 
 
+def get_stac_href(stac_item: pystac.Item) -> str:
+    for link in stac_item.links:
+        if link.rel == 'self':
+            return link.href
+    raise ValueError("No link with rel 'self' found! Cannot link to STAC item")
+
+
 def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
-    files = organize_files_tags(s3_objects, bucket)
+    files: OrganizedFiles = organize_files_tags(s3_objects, bucket)
 
     try:
         if stac_item := get_stac_json(s3_objects, bucket):
@@ -256,4 +263,11 @@ def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
 def lambda_handler(event: dict, context: object) -> None:
     response = S3_CLIENT.list_objects_v2(Bucket=event['bucket'], Prefix=event['bucket_prefix'])
     files = organize_files(response['Contents'], event['bucket'])
-    dynamo.jobs.update_job({'job_id': event['job_id'], **files})
+    job_output = {'job_id': event['job_id'], **files}
+    try:
+        if stac_item := get_stac_json(response['Contents'], event['bucket']):
+            stac_href = get_stac_href(stac_item)
+            job_output['stac_item'] = stac_href
+    except Exception:
+        pass
+    dynamo.jobs.update_job(job_output)
