@@ -324,10 +324,10 @@ def test_get_stac_product(stac_nisar_cv):
         stac_item = pystac.Item.from_dict(json.load(stac_file))
     stac_product = get_files.get_stac_product(stac_item, bucket)
     expected_stac_product = {
-        'url': stac_nisar_cv,
-        's3': 's3://myBucket/nisar-cv.stac.json',
+        'url': 'https://nisar-cv.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json"',
+        's3': {'bucket': 'nisar-cv', 'key': 'test/nisar-cv-test.stac.json'},
         'size': 3898,
-        'filename': 'nisar-cv.stac.json',
+        'filename': 'nisar-cv-test.stac.json',
     }
     assert stac_product == expected_stac_product
 
@@ -340,7 +340,7 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
 
     result = get_files.organize_files_stac(item, 'myBucket')
 
-    base = 'https://myBucket.s3.myRegion.amazonaws.com/test-stac'
+    base = 'https://myBucket.s3.myRegion.amazonaws.com/test'
     prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
 
     def product(suffix: str, size: int, ext='.tif') -> get_files.ProductFile:
@@ -349,12 +349,12 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
             'url': f'{base}/{filename}',
             'size': size,
             'filename': filename,
-            's3': {'bucket': 'myBucket', 'key': f'test-stac/{filename}'},
+            's3': {'bucket': 'myBucket', 'key': f'test/{filename}'},
         }
 
     expected: get_files.StacFiles = {
         'files': [
-            product('nisar-cv.stac', 3898, ext='.json'),
+            product('nisar-cv-test.stac', 3898, ext='.json'),
             product('CV', 20504873),
             product('CV_100m', 619057),
             product('NVALID', 32621),
@@ -415,8 +415,8 @@ def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
 
 @pytest.fixture
 def stac_nisar_cv(tmp_path):
-    asset_path = Path(__file__).parent / 'assets' / 'stac' / 'nisar-cv.stac.json'
-    path = tmp_path / 'nisar-cv.stac.json'
+    asset_path = Path(__file__).parent / 'assets' / 'stac' / 'nisar-cv-test.stac.json'
+    path = tmp_path / 'nisar-cv-test.stac.json'
     shutil.copy2(asset_path, path)
 
     return path
