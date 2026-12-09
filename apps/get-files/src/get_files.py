@@ -224,13 +224,13 @@ def get_stac_href(stac_item: pystac.Item) -> str:
 
 
 def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
-    files = organize_files_tags(s3_objects, bucket)
+    files: OrganizedFiles = organize_files_tags(s3_objects, bucket)
 
     try:
         if stac_item := get_stac_json(s3_objects, bucket):
             stac_files = organize_files_stac(stac_item, bucket)
             stac_href = get_stac_href(stac_item)
-            files: OrganizedFiles = {
+            files = {
                 'stac_item': stac_href,
                 'files': stac_files['files'],
                 'browse_images': stac_files['browse_images'],
