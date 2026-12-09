@@ -444,7 +444,7 @@ def test_lambda_handler_itslive_stac(monkeypatch, stac_itslive: Path):
                 stac_json = json.load(stac_file)
             return {'Body': stac_json}
 
-    monkeypatch.setattr(boto3, 'client', mock_service)
+    monkeypatch.setattr(get_files, 'S3_CLIENT', mock_service)
 
     event = {'job_id': 'myJobId', 'bucket': 'myBucket', 'bucket_prefix': 'myJobId'}
 
