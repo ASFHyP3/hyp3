@@ -52,7 +52,6 @@ class StacFiles(TypedDict):
 
 
 class OrganizedFiles(TypedDict):
-    stac_item: str | None
     files: list[ProductFile]
     browse_images: list[str]
     thumbnail_images: list[str]
@@ -138,7 +137,6 @@ def organize_files_tags(s3_objects: list[S3Object], bucket: str) -> OrganizedFil
             expiration = get_expiration_time(bucket, item['Key'])
 
     return {
-        'stac_item': None,
         'files': get_products(all_files),
         'browse_images': get_file_urls_by_type(all_files, 'browse'),
         'thumbnail_images': get_file_urls_by_type(all_files, 'thumbnail'),
@@ -229,9 +227,7 @@ def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
     try:
         if stac_item := get_stac_json(s3_objects, bucket):
             stac_files = organize_files_stac(stac_item, bucket)
-            stac_href = get_stac_href(stac_item)
             files = {
-                'stac_item': stac_href,
                 'files': stac_files['files'],
                 'browse_images': stac_files['browse_images'],
                 'thumbnail_images': stac_files['thumbnail_images'],
@@ -247,4 +243,11 @@ def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
 def lambda_handler(event: dict, context: object) -> None:
     response = S3_CLIENT.list_objects_v2(Bucket=event['bucket'], Prefix=event['bucket_prefix'])
     files = organize_files(response['Contents'], event['bucket'])
-    dynamo.jobs.update_job({'job_id': event['job_id'], **files})
+    job_output = {'job_id': event['job_id'], **files}
+    try:
+        if stac_item := get_stac_json(response['Contents'], event['bucket']):
+            stac_href = get_stac_href(stac_item)
+            job_output['stac_item'] = stac_href
+    except Exception:
+        pass
+    dynamo.jobs.update_job(job_output)
