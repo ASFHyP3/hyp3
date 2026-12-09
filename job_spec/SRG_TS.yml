@@ -31,6 +31,16 @@ SRG_TS:
         description: Perpendicular baseline.
         type: integer
         default: 1000
+    start_date:
+      api_schema:
+        description: Only use GSLCs acquired on or after this date (YYYY-MM-DD). Empty for no limit.
+        type: string
+        default: ''
+    end_date:
+      api_schema:
+        description: Only use GSLCs acquired on or before this date (YYYY-MM-DD). Empty for no limit.
+        type: string
+        default: ''
   validators: [
     check_bounds_formatting,
     check_bounding_box_size
@@ -52,6 +62,10 @@ SRG_TS:
         - Ref::tbaseline
         - --pbaseline
         - Ref::pbaseline
+        - --start-date
+        - Ref::start_date
+        - --end-date
+        - Ref::end_date
         - --bucket
         - Ref::bucket
         - --bucket-prefix
