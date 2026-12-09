@@ -55,12 +55,12 @@
   "links": [
     {
       "rel": "self",
-      "href": "https://nisar-cv.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json",
+      "href": "https://myBucket.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json",
       "type": "application/geo+json"
     },
     {
       "rel": "alternate",
-      "href": "s3://nisar-cv/test/nisar-cv-test.stac.json",
+      "href": "s3://myBucket/test/nisar-cv-test.stac.json",
       "type": "application/geo+json"
     }
   ],

@@ -324,8 +324,8 @@ def test_get_stac_product(stac_nisar_cv):
         stac_item = pystac.Item.from_dict(json.load(stac_file))
     stac_product = get_files.get_stac_product(stac_item, bucket)
     expected_stac_product = {
-        'url': 'https://nisar-cv.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json"',
-        's3': {'bucket': 'nisar-cv', 'key': 'test/nisar-cv-test.stac.json'},
+        'url': 'https://myBucket.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json"',
+        's3': {'bucket': 'myBucket', 'key': 'test/nisar-cv-test.stac.json'},
         'size': 4405,
         'filename': 'nisar-cv-test.stac.json',
     }
