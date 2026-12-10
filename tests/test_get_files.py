@@ -320,10 +320,7 @@ def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
 
 def test_get_stac_product(s3_stubber, stac_nisar_cv):
     bucket = 'myBucket'
-    expected_head_object_params = {
-        'bucket_name': bucket,
-        'key_name': 'test/nisar-cv-test.stac.json'
-    }
+    expected_head_object_params = (bucket,'test/nisar-cv-test.stac.json')
     expected_head_object_response = {
         'ContentLength': 4405
     }
