@@ -11,7 +11,6 @@ from botocore.response import StreamingBody
 from botocore.stub import Stubber
 
 import get_files
-from pip._internal.utils import temp_dir
 
 
 @pytest.fixture(autouse=True)
@@ -323,9 +322,9 @@ def test_get_stac_product(s3_stubber, stac_nisar_cv):
     bucket = 'myBucket'
     expected_head_object_params = {'Bucket': bucket, 'Key': 'test/nisar-cv-test.stac.json'}
     expected_head_object_response = {'ContentLength': 4405}
-    s3_stubber.add_response('head_object',
-                            expected_params=expected_head_object_params,
-                            service_response=expected_head_object_response)
+    s3_stubber.add_response(
+        'head_object', expected_params=expected_head_object_params, service_response=expected_head_object_response
+    )
     with Path.open(stac_nisar_cv) as stac_file:
         stac_item = pystac.Item.from_dict(json.load(stac_file))
     stac_product = get_files.get_stac_product(stac_item, bucket)
@@ -342,9 +341,9 @@ def test_get_stac_product(s3_stubber, stac_nisar_cv):
 def test_organize_files_stac(s3_stubber, stac_nisar_cv):
     expected_head_object_params = {'Bucket': 'myBucket', 'Key': 'test/nisar-cv-test.stac.json'}
     expected_head_object_response = {'ContentLength': 4405}
-    s3_stubber.add_response('head_object',
-                            expected_params=expected_head_object_params,
-                            service_response=expected_head_object_response)
+    s3_stubber.add_response(
+        'head_object', expected_params=expected_head_object_params, service_response=expected_head_object_response
+    )
     with Path.open(stac_nisar_cv) as body:
         item = pystac.Item.from_dict(json.load(body))
 
@@ -408,15 +407,15 @@ def test_get_stac_json_itslive_skipped(s3_stubber, stac_itslive):
 def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
     expected_head_object_params = {'Bucket': 'myBucket', 'Key': 'test/nisar-cv-test.stac.json'}
     expected_head_object_response = {'ContentLength': 4405}
-    s3_stubber.add_response('head_object',
-                            expected_params=expected_head_object_params,
-                            service_response=expected_head_object_response)
+    s3_stubber.add_response(
+        'head_object', expected_params=expected_head_object_params, service_response=expected_head_object_response
+    )
 
     stac_dict = json.loads(stac_nisar_cv.read_text())
 
     prefix = 'NISAR_047_A_022_HHHH_20260629_20260723'
     absolute_url = f'https://example.com/cdn/{prefix}_CV_100m.tif'
-    stac_dict['assets'][f'Coefficient_of_Variation_100m']['href'] = absolute_url
+    stac_dict['assets']['Coefficient_of_Variation_100m']['href'] = absolute_url
 
     item = pystac.Item.from_dict(stac_dict)
 
@@ -444,6 +443,7 @@ def stac_nisar_cv(tmp_path):
     shutil.copy2(asset_path, path)
 
     return path
+
 
 @pytest.fixture
 def stac_itslive(tmp_path):

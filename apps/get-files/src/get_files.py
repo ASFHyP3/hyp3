@@ -154,6 +154,7 @@ def get_s3_object_for_asset(asset: pystac.Asset) -> S3Object:
 
     return {'Key': key, 'Size': size}
 
+
 def get_stac_product(stac_item: pystac.Item, bucket: str) -> ProductFile:
 
     stac_url = None
@@ -169,10 +170,7 @@ def get_stac_product(stac_item: pystac.Item, bucket: str) -> ProductFile:
         raise ValueError("STAC item has no link with rel 'alternate'.")
     s3_path = Path(stac_s3.removeprefix('s3://'))
     key = str(s3_path.relative_to(bucket))
-    head_object_input = {
-        'Bucket': bucket,
-        'Key': key
-    }
+    head_object_input = {'Bucket': bucket, 'Key': key}
     response = S3_CLIENT.head_object(**head_object_input)
     size = response['ContentLength']
     return {'url': stac_url, 'size': size, 'filename': s3_path.name, 's3': {'bucket': bucket, 'key': key}}
