@@ -176,8 +176,8 @@ def get_stac_product(stac_item: pystac.Item, size: int, bucket: str) -> ProductF
     }
 
 
-def organize_files_stac(stac_s3_object: S3Object, stac_item: pystac.Item, bucket: str) -> StacFiles:
-    files: list[ProductFile] = [get_stac_product(stac_item, bucket)]
+def organize_files_stac(stac_item: pystac.Item, stac_size: int, bucket: str) -> StacFiles:
+    files: list[ProductFile] = [get_stac_product(stac_item, stac_size, bucket)]
     browse_images: list[str] = []
     thumbnail_images: list[str] = []
 
