@@ -4,10 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [10.19,5]
+## [10.19.5]
 
 ### Changed
-- STAC JSON file is now included in list of output files for jobs which have one
+- STAC JSON file is now included in list of output files for NISAR-CV jobs.
 
 ## [10.19.4]
 
