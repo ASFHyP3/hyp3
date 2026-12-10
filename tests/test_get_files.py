@@ -291,7 +291,9 @@ def test_get_stac_info(s3_stubber, stac_nisar_cv):
 
     stub_get_stac_object(s3_stubber, 'myBucket', stac_key, stac_nisar_cv)
 
-    stac_object, stac_item = get_files.get_stac_info(s3_objects, 'myBucket')
+    stac_info = get_files.get_stac_info(s3_objects, 'myBucket')
+    assert stac_info is not None
+    stac_object, stac_item = stac_info
     assert stac_object == {'Key': 'myJobId/nisar-cv-test-docker-container.stac.json', 'Size': 2000}
     assert isinstance(stac_item, pystac.Item)
     assert stac_item.id == 'nisar-cv-test'
