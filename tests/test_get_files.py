@@ -294,7 +294,7 @@ def test_get_stac_json(s3_stubber, stac_nisar_cv):
     item = get_files.get_stac_json(s3_objects, 'myBucket')
 
     assert isinstance(item, pystac.Item)
-    assert item.id == 'nisar-cv-test-stac'
+    assert item.id == 'nisar-cv-test'
 
 
 def test_get_stac_json_no_stac_file():
@@ -318,8 +318,18 @@ def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
     assert get_files.get_stac_json(s3_objects, 'myBucket') is None
 
 
-def test_get_stac_product(stac_nisar_cv):
+def test_get_stac_product(s3_stubber, stac_nisar_cv):
     bucket = 'myBucket'
+    expected_head_object_params = {
+        'bucket_name': bucket,
+        'key_name': 'test/nisar-cv-test.stac.json'
+    }
+    expected_head_object_response = {
+        'ContentLength': 4405
+    }
+    s3_stubber.add_response('head_object',
+                            expected_params= expected_head_object_params,
+                            service_response=expected_head_object_response)
     with Path.open(stac_nisar_cv) as stac_file:
         stac_item = pystac.Item.from_dict(json.load(stac_file))
     stac_product = get_files.get_stac_product(stac_item, bucket)
@@ -329,6 +339,7 @@ def test_get_stac_product(stac_nisar_cv):
         'size': 4405,
         'filename': 'nisar-cv-test.stac.json',
     }
+
     assert stac_product == expected_stac_product
 
 
@@ -420,7 +431,6 @@ def stac_nisar_cv(tmp_path):
     shutil.copy2(asset_path, path)
 
     return path
-
 
 @pytest.fixture
 def stac_itslive(tmp_path):
