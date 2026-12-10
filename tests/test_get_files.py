@@ -11,6 +11,7 @@ from botocore.response import StreamingBody
 from botocore.stub import Stubber
 
 import get_files
+from pip._internal.utils import temp_dir
 
 
 @pytest.fixture(autouse=True)
@@ -285,7 +286,7 @@ def stub_get_stac_object(s3_stubber, bucket, key, stac_path):
 def test_get_stac_json(s3_stubber, stac_nisar_cv):
     stac_key = 'myJobId/nisar-cv-test-docker-container.stac.json'
     s3_objects: list[get_files.S3Object] = [
-        {'Key': 'myJobId/NISAR_148_A_024_HHHH_20260624_20260811_CV.tif', 'Size': 100},
+        {'Key': 'myJobId/NISAR_047_A_022_HHHH_20260629_20260723_CV.tif', 'Size': 100},
         {'Key': stac_key, 'Size': 2000},
     ]
 
@@ -320,18 +321,16 @@ def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
 
 def test_get_stac_product(s3_stubber, stac_nisar_cv):
     bucket = 'myBucket'
-    expected_head_object_params = (bucket,'test/nisar-cv-test.stac.json')
-    expected_head_object_response = {
-        'ContentLength': 4405
-    }
+    expected_head_object_params = {'Bucket': bucket, 'Key': 'test/nisar-cv-test.stac.json'}
+    expected_head_object_response = {'ContentLength': 4405}
     s3_stubber.add_response('head_object',
-                            expected_params= expected_head_object_params,
+                            expected_params=expected_head_object_params,
                             service_response=expected_head_object_response)
     with Path.open(stac_nisar_cv) as stac_file:
         stac_item = pystac.Item.from_dict(json.load(stac_file))
     stac_product = get_files.get_stac_product(stac_item, bucket)
     expected_stac_product = {
-        'url': 'https://myBucket.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json"',
+        'url': 'https://myBucket.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json',
         's3': {'bucket': 'myBucket', 'key': 'test/nisar-cv-test.stac.json'},
         'size': 4405,
         'filename': 'nisar-cv-test.stac.json',
@@ -341,7 +340,13 @@ def test_get_stac_product(s3_stubber, stac_nisar_cv):
 
 
 def test_organize_files_stac(s3_stubber, stac_nisar_cv):
-    item = pystac.Item.from_file(str(stac_nisar_cv))
+    expected_head_object_params = {'Bucket': 'myBucket', 'Key': 'test/nisar-cv-test.stac.json'}
+    expected_head_object_response = {'ContentLength': 4405}
+    s3_stubber.add_response('head_object',
+                            expected_params=expected_head_object_params,
+                            service_response=expected_head_object_response)
+    with Path.open(stac_nisar_cv) as body:
+        item = pystac.Item.from_dict(json.load(body))
 
     for _ in range(5):
         stub_bucket_head(s3_stubber, 'myBucket', 'myRegion')
@@ -349,7 +354,7 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
     result = get_files.organize_files_stac(item, 'myBucket')
 
     base = 'https://myBucket.s3.myRegion.amazonaws.com/test'
-    prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
+    prefix = 'NISAR_047_A_022_HHHH_20260629_20260723'
 
     def product(suffix: str, size: int, ext='.tif') -> get_files.ProductFile:
         filename = f'{prefix}_{suffix}{ext}'
@@ -362,12 +367,17 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
 
     expected: get_files.StacFiles = {
         'files': [
-            product('nisar-cv-test.stac', 4405, ext='.json'),
-            product('CV', 20504873),
-            product('CV_100m', 619057),
-            product('NVALID', 32621),
-            product('WATER', 47932),
-            product('CROP_100m', 9717),
+            {
+                'url': f'{base}/nisar-cv-test.stac.json',
+                'size': 4405,
+                'filename': 'nisar-cv-test.stac.json',
+                's3': {'bucket': 'myBucket', 'key': 'test/nisar-cv-test.stac.json'},
+            },
+            product('CV', 1238694),
+            product('CV_100m', 43123),
+            product('NVALID', 11632),
+            product('WATER', 15194),
+            product('CROP_100m', 3298),
         ],
         'browse_images': [
             f'{base}/{prefix}_CV_100m.tif',
@@ -396,11 +406,17 @@ def test_get_stac_json_itslive_skipped(s3_stubber, stac_itslive):
 
 
 def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
+    expected_head_object_params = {'Bucket': 'myBucket', 'Key': 'test/nisar-cv-test.stac.json'}
+    expected_head_object_response = {'ContentLength': 4405}
+    s3_stubber.add_response('head_object',
+                            expected_params=expected_head_object_params,
+                            service_response=expected_head_object_response)
+
     stac_dict = json.loads(stac_nisar_cv.read_text())
 
-    prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
+    prefix = 'NISAR_047_A_022_HHHH_20260629_20260723'
     absolute_url = f'https://example.com/cdn/{prefix}_CV_100m.tif'
-    stac_dict['assets'][f'{prefix}_CV_100m']['href'] = absolute_url
+    stac_dict['assets'][f'Coefficient_of_Variation_100m']['href'] = absolute_url
 
     item = pystac.Item.from_dict(stac_dict)
 
@@ -409,7 +425,7 @@ def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
 
     result = get_files.organize_files_stac(item, 'myBucket')
 
-    base = 'https://myBucket.s3.myRegion.amazonaws.com/test-stac'
+    base = 'https://myBucket.s3.myRegion.amazonaws.com/test'
 
     urls_by_filename = {f['filename']: f['url'] for f in result['files']}
 
