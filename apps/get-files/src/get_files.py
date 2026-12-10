@@ -156,7 +156,7 @@ def get_s3_object_for_asset(asset: pystac.Asset) -> S3Object:
 
 
 def get_stac_product(stac_item: pystac.Item, size: int, bucket: str) -> ProductFile:
-    def get_link_href(rel: str) -> str | None:
+    def get_link_href(rel: str) -> str:
         href = next((link.href for link in stac_item.links if link.rel == rel), None)
 
         if href is None:
