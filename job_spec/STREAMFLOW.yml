@@ -1,0 +1,37 @@
+STREAMFLOW:
+  required_parameters:
+    - ERW_type    # 'reach' or 'node'
+    - id_str      # 11 digit reach ID or 14 digit node ID
+  parameters:
+    ERW_type:
+      api_schema:
+        description: "reach" or "node"
+        type: string
+        example:
+          - "node"
+        enum:
+          - "reach"
+          - "node"
+    id_str:
+      api_schema:
+        description: 11 digit reach ID or 14 digit node ID
+        type: number
+        example: 74270500050291
+  cost_profiles:
+    DEFAULT:
+      cost: 1.0
+  validators: []
+  steps:
+    - name: ''
+      image: ghcr.io/asfhyp3/hyp3-streamflow
+      command:
+        - ++process
+        - feds
+        - --ERW_type
+        - Ref::ERW_type
+        - --id_str
+        - Ref::id_str
+      timeout: 5400
+      compute_environment: Default
+      vcpu: 1
+      memory: 7600
