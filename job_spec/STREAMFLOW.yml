@@ -5,7 +5,7 @@ STREAMFLOW:
   parameters:
     ERW_type:
       api_schema:
-	description: "reach" or "node"
+        description: "reach" or "node"
         type: string
         example:
           - "node"
