@@ -282,30 +282,32 @@ def stub_get_stac_object(s3_stubber, bucket, key, stac_path):
     )
 
 
-def test_get_stac_json(s3_stubber, stac_nisar_cv):
+def test_get_stac_info(s3_stubber, stac_nisar_cv):
     stac_key = 'myJobId/nisar-cv-test-docker-container.stac.json'
     s3_objects: list[get_files.S3Object] = [
-        {'Key': 'myJobId/NISAR_148_A_024_HHHH_20260624_20260811_CV.tif', 'Size': 100},
+        {'Key': 'myJobId/NISAR_047_A_022_HHHH_20260629_20260723_CV.tif', 'Size': 100},
         {'Key': stac_key, 'Size': 2000},
     ]
 
     stub_get_stac_object(s3_stubber, 'myBucket', stac_key, stac_nisar_cv)
 
-    item = get_files.get_stac_json(s3_objects, 'myBucket')
+    stac_info = get_files.get_stac_info(s3_objects, 'myBucket')
+    assert stac_info is not None
+    stac_object, stac_item = stac_info
+    assert stac_object == {'Key': 'myJobId/nisar-cv-test-docker-container.stac.json', 'Size': 2000}
+    assert isinstance(stac_item, pystac.Item)
+    assert stac_item.id == 'nisar-cv-test'
 
-    assert isinstance(item, pystac.Item)
-    assert item.id == 'nisar-cv-test-stac'
 
-
-def test_get_stac_json_no_stac_file():
+def test_get_stac_info_no_stac_file():
     s3_objects: list[get_files.S3Object] = [
         {'Key': 'myJobId/product.zip', 'Size': 100},
     ]
 
-    assert get_files.get_stac_json(s3_objects, 'myBucket') is None
+    assert get_files.get_stac_info(s3_objects, 'myBucket') is None
 
 
-def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
+def test_get_stac_info_missing_extensions(s3_stubber, stac_nisar_cv):
     stac_dict = json.loads(stac_nisar_cv.read_text())
     stac_dict['stac_extensions'] = [stac_dict['stac_extensions'][0]]
     stac_nisar_cv.write_text(json.dumps(stac_dict))
@@ -315,36 +317,60 @@ def test_get_stac_json_missing_extensions(s3_stubber, stac_nisar_cv):
 
     stub_get_stac_object(s3_stubber, 'myBucket', stac_key, stac_nisar_cv)
 
-    assert get_files.get_stac_json(s3_objects, 'myBucket') is None
+    assert get_files.get_stac_info(s3_objects, 'myBucket') is None
+
+
+def test_get_stac_product(s3_stubber, stac_nisar_cv):
+    bucket = 'myBucket'
+    with Path.open(stac_nisar_cv) as stac_file:
+        stac_item = pystac.Item.from_dict(json.load(stac_file))
+    stac_object: get_files.S3Object = {'Key': 'test/nisar-cv-test.stac.json', 'Size': 4405}
+    stac_product = get_files.get_stac_product(stac_item, stac_object['Size'], bucket)
+    expected_stac_product = {
+        'url': 'https://myBucket.s3.myRegion.amazonaws.com/test/nisar-cv-test.stac.json',
+        's3': {'bucket': 'myBucket', 'key': 'test/nisar-cv-test.stac.json'},
+        'size': 4405,
+        'filename': 'nisar-cv-test.stac.json',
+    }
+
+    assert stac_product == expected_stac_product
 
 
 def test_organize_files_stac(s3_stubber, stac_nisar_cv):
-    item = pystac.Item.from_file(str(stac_nisar_cv))
+    with Path.open(stac_nisar_cv) as body:
+        item = pystac.Item.from_dict(json.load(body))
+    stac_object: get_files.S3Object = {'Key': 'test/nisar-cv-test.stac.json', 'Size': 4405}
 
     for _ in range(5):
         stub_bucket_head(s3_stubber, 'myBucket', 'myRegion')
 
-    result = get_files.organize_files_stac(item, 'myBucket')
+    result = get_files.organize_files_stac(item, stac_object['Size'], 'myBucket')
 
-    base = 'https://myBucket.s3.myRegion.amazonaws.com/test-stac'
-    prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
+    base = 'https://myBucket.s3.myRegion.amazonaws.com/test'
+    prefix = 'NISAR_047_A_022_HHHH_20260629_20260723'
 
-    def product(suffix: str, size: int) -> get_files.ProductFile:
-        filename = f'{prefix}_{suffix}.tif'
+    def product(suffix: str, size: int, ext='.tif') -> get_files.ProductFile:
+        filename = f'{prefix}_{suffix}{ext}'
         return {
             'url': f'{base}/{filename}',
             'size': size,
             'filename': filename,
-            's3': {'bucket': 'myBucket', 'key': f'test-stac/{filename}'},
+            's3': {'bucket': 'myBucket', 'key': f'test/{filename}'},
         }
 
     expected: get_files.StacFiles = {
         'files': [
-            product('CV', 20504873),
-            product('CV_100m', 619057),
-            product('NVALID', 32621),
-            product('WATER', 47932),
-            product('CROP_100m', 9717),
+            {
+                'url': f'{base}/nisar-cv-test.stac.json',
+                'size': 4405,
+                'filename': 'nisar-cv-test.stac.json',
+                's3': {'bucket': 'myBucket', 'key': 'test/nisar-cv-test.stac.json'},
+            },
+            product('CV', 1238694),
+            product('CV_100m', 43123),
+            product('NVALID', 11632),
+            product('WATER', 15194),
+            product('CROP_100m', 3298),
         ],
         'browse_images': [
             f'{base}/{prefix}_CV_100m.tif',
@@ -356,7 +382,7 @@ def test_organize_files_stac(s3_stubber, stac_nisar_cv):
     assert result == expected
 
 
-def test_get_stac_json_itslive_skipped(s3_stubber, stac_itslive):
+def test_get_stac_info_itslive_skipped(s3_stubber, stac_itslive):
     stac_key = 'myJobId/itslive.stac.json'
     data_key = (
         'myJobId/LC08_L1GT_020121_20231013_20231102_02_T2_X_LC09_L1GT_020121_20231106_20231106_02_T2_G0120V02_P084.nc'
@@ -369,24 +395,25 @@ def test_get_stac_json_itslive_skipped(s3_stubber, stac_itslive):
 
     stub_get_stac_object(s3_stubber, 'myBucket', stac_key, stac_itslive)
 
-    assert get_files.get_stac_json(s3_objects, 'myBucket') is None
+    assert get_files.get_stac_info(s3_objects, 'myBucket') is None
 
 
 def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
+
     stac_dict = json.loads(stac_nisar_cv.read_text())
 
-    prefix = 'NISAR_148_A_024_HHHH_20260624_20260811'
+    prefix = 'NISAR_047_A_022_HHHH_20260629_20260723'
     absolute_url = f'https://example.com/cdn/{prefix}_CV_100m.tif'
-    stac_dict['assets'][f'{prefix}_CV_100m']['href'] = absolute_url
+    stac_dict['assets']['Coefficient_of_Variation_100m']['href'] = absolute_url
 
     item = pystac.Item.from_dict(stac_dict)
-
+    stac_object: get_files.S3Object = {'Key': 'test/nisar-cv-test.stac.json', 'Size': 4405}
     for _ in range(4):
         stub_bucket_head(s3_stubber, 'myBucket', 'myRegion')
 
-    result = get_files.organize_files_stac(item, 'myBucket')
+    result = get_files.organize_files_stac(item, stac_object['Size'], 'myBucket')
 
-    base = 'https://myBucket.s3.myRegion.amazonaws.com/test-stac'
+    base = 'https://myBucket.s3.myRegion.amazonaws.com/test'
 
     urls_by_filename = {f['filename']: f['url'] for f in result['files']}
 
@@ -400,8 +427,8 @@ def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
 
 @pytest.fixture
 def stac_nisar_cv(tmp_path):
-    asset_path = Path(__file__).parent / 'assets' / 'stac' / 'nisar-cv.stac.json'
-    path = tmp_path / 'nisar-cv.stac.json'
+    asset_path = Path(__file__).parent / 'assets' / 'stac' / 'nisar-cv-test.stac.json'
+    path = tmp_path / 'nisar-cv-test.stac.json'
     shutil.copy2(asset_path, path)
 
     return path
