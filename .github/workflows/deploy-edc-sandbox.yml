@@ -7,7 +7,7 @@ permissions:
 on:
   push:
     branches:
-      - asj-opera-disp
+      - hyp3-edc-sandbox
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
