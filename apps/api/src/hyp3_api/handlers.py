@@ -8,6 +8,7 @@ from dynamo.exceptions import (
     AccessCodeError,
     CustomPrefixForDefaultBucketError,
     InsufficientCreditsError,
+    InvalidBucketPrefixError,
     UnexpectedApplicationStatusError,
     UpdateJobForDifferentUserError,
     UpdateJobNotFoundError,
@@ -39,6 +40,8 @@ def post_jobs(body: dict, user: str) -> dict:
     except InsufficientCreditsError as e:
         abort(problem_format(400, str(e)))
     except CustomPrefixForDefaultBucketError as e:
+        abort(problem_format(400, str(e)))
+    except InvalidBucketPrefixError as e:
         abort(problem_format(400, str(e)))
     return body
 
