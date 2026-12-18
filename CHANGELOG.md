@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - `hyp3-snow` and `hyp3-snow-test` deployments
-- `NISAR_SWE` job type for retrieving surface water extent using NISAR GUNWs.
+- `NISAR_SWE` job type for retrieving snow water equivalent using NISAR GUNWs.
 
 ## [10.19.5]
 

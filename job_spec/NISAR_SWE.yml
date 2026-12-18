@@ -12,7 +12,7 @@ NISAR_SWE:
           - NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
         items:
           anyOf:
-            - description: The name of a NISAR L-band RSLC granule to process
+            - description: The name of a NISAR L-band GUNW granule to process
               type: string
               pattern: "^NISAR_L2_.._GUNW_"
               minLength: 123
