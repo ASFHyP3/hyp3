@@ -1,0 +1,42 @@
+NISAR_SWE:
+  required_parameters:
+    - granules
+  parameters:
+    granules:
+      api_schema:
+        description: Name of the NISAR GUNW granule.
+        type: array
+        minItems: 1
+        maxItems: 1
+        example:
+          - NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
+        items:
+          anyOf:
+            - description: The name of a NISAR L-band RSLC granule to process
+              type: string
+              pattern: "^NISAR_L2_.._GUNW_"
+              minLength: 123
+              maxLength: 123
+              example: NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
+  cost_profiles:
+    DEFAULT:
+      cost: 1.0
+  validators: []
+  steps:
+    - name: ''
+      image: ghcr.io/asfhyp3/hyp3-isce3
+      command:
+        - ++process
+        - nearest_neighbor_swe_retrieval
+        - Ref::granules
+        - --bucket
+        - Ref::bucket
+        - --bucket-prefix
+        - Ref::bucket_prefix
+      timeout: 126000  # 35 hours
+      compute_environment: Default
+      vcpu: 1
+      memory: 30500
+      secrets:
+        - EARTHDATA_USERNAME
+        - EARTHDATA_PASSWORD
