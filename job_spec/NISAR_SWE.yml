@@ -24,7 +24,7 @@ NISAR_SWE:
   validators: []
   steps:
     - name: ''
-      image: ghcr.io/asfhyp3/hyp3-isce3
+      image: ghcr.io/snow-insar/hyp3-snow
       command:
         - ++process
         - nearest_neighbor_swe_retrieval
