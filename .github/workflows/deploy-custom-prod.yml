@@ -234,6 +234,7 @@ jobs:
               job_spec/RTC_GAMMA.yml
               job_spec/WATER_MAP.yml
               job_spec/WATER_MAP_EQ.yml
+              job_spec/STREAMFLOW.yml
             instance_types: r8id.xlarge,r8id.2xlarge,r8id.4xlarge,r8id.8xlarge,r8id.12xlarge,r8id.16xlarge
             default_max_vcpus: 1600
             expanded_max_vcpus: 1600
