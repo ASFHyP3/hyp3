@@ -18,6 +18,29 @@ NISAR_SWE:
               minLength: 123
               maxLength: 123
               example: NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
+    process:
+      api_schema:
+        description: SWE retrieval to run.
+        type: string
+        default: nearest_neighbor_swe_retrieval
+        enum:
+          - nearest_neighbor_swe_retrieval
+    bounds:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: Bounds for extent of processing, formatted like [min lon, min lat, max lon, max lat] in EPSG:4326.
+        minItems: 4
+        maxItems: 4
+        example:
+          - -108.25
+          - 38.95
+          - -107.85
+          - 39.15
+        items:
+          type: number
+          example: -108.25
   cost_profiles:
     DEFAULT:
       cost: 1.0
@@ -27,12 +50,14 @@ NISAR_SWE:
       image: ghcr.io/snow-insar/hyp3-snow
       command:
         - ++process
-        - nearest_neighbor_swe_retrieval
+        - Ref::process
         - Ref::granules
         - --bucket
         - Ref::bucket
         - --bucket-prefix
         - Ref::bucket_prefix
+        - --bounds
+        - Ref::bounds
       timeout: 126000  # 35 hours
       compute_environment: Default
       vcpu: 1
