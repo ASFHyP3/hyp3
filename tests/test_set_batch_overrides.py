@@ -156,6 +156,40 @@ def test_set_batch_overrides_insar_isce_burst_value_error():
         lambda_handler(mock_insar_isce_burst_job('foo', bursts=1), None)
 
 
+def test_set_batch_overrides_autorift_nisar():
+    assert lambda_handler(
+        {
+            'job_type': 'AUTORIFT',
+            'job_parameters': {'granules': ['NISAR_']},
+        },
+        None,
+    ) == {
+        'ResourceRequirements': [
+            {
+                'Type': 'MEMORY',
+                'Value': AUTORIFT_MEMORY_16GB,
+            }
+        ],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '2'}],
+    }
+
+    assert lambda_handler(
+        {
+            'job_type': 'AUTORIFT_JULIA',
+            'job_parameters': {'granules': ['NISAR_']},
+        },
+        None,
+    ) == {
+        'ResourceRequirements': [
+            {
+                'Type': 'MEMORY',
+                'Value': AUTORIFT_MEMORY_32GB,
+            }
+        ],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '4'}],
+    }
+
+
 def test_set_batch_overrides_autorift_s1():
     assert lambda_handler(
         {
@@ -167,10 +201,26 @@ def test_set_batch_overrides_autorift_s1():
         'ResourceRequirements': [
             {
                 'Type': 'MEMORY',
-                'Value': AUTORIFT_MEMORY_32GB,
+                'Value': AUTORIFT_MEMORY_16GB,
             }
         ],
-        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '4'}],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '2'}],
+    }
+
+    assert lambda_handler(
+        {
+            'job_type': 'AUTORIFT_JULIA',
+            'job_parameters': {'granules': ['S1A_']},
+        },
+        None,
+    ) == {
+        'ResourceRequirements': [
+            {
+                'Type': 'MEMORY',
+                'Value': AUTORIFT_MEMORY_16GB,
+            }
+        ],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '2'}],
     }
 
 
@@ -208,6 +258,41 @@ def test_set_batch_overrides_autorift_s2():
             }
         ],
         'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '2'}],
+    }
+
+    assert lambda_handler(
+        {
+            'job_type': 'AUTORIFT_JULIA',
+            'job_parameters': {'granules': ['S2B_']},
+        },
+        None,
+    ) == {
+        'ResourceRequirements': [
+            {
+                'Type': 'MEMORY',
+                'Value': AUTORIFT_MEMORY_8GB,
+            }
+        ],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '1'}],
+    }
+
+    assert lambda_handler(
+        {
+            'job_type': 'AUTORIFT_JULIA',
+            'job_parameters': {
+                'reference': ['S2A_1', 'S2A_2', 'S2A_3', 'S2A_4', 'S2A_5'],
+                'secondary': ['S2B_1'],
+            },
+        },
+        None,
+    ) == {
+        'ResourceRequirements': [
+            {
+                'Type': 'MEMORY',
+                'Value': AUTORIFT_MEMORY_8GB,
+            }
+        ],
+        'Environment': [{'Name': 'OMP_NUM_THREADS', 'Value': '1'}],
     }
 
 

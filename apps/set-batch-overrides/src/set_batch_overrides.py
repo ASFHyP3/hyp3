@@ -4,7 +4,6 @@ from math import ceil
 AUTORIFT_MEMORY_8GB = '7875'
 AUTORIFT_MEMORY_16GB = '15750'
 AUTORIFT_MEMORY_32GB = '31500'
-AUTORIFT_MEMORY_64GB = '63200'
 
 RTC_GAMMA_10M_MEMORY = '63200'
 WATER_MAP_10M_MEMORY = '126000'
@@ -41,17 +40,22 @@ def get_autorift_memory(job_parameters: dict) -> str:
     num_frames = max(frame_counts)
 
     if granules[0].startswith('S2'):
-        if num_frames > 4:
-            return AUTORIFT_MEMORY_16GB
+        if num_frames <= 4:
+            return AUTORIFT_MEMORY_8GB
+
+    return AUTORIFT_MEMORY_16GB  # S1, L, NISAR
+
+
+def get_autorift_julia_memory(job_parameters: dict) -> str:
+    granules = get_granules(job_parameters)
+
+    if granules[0].startswith('S2'):
         return AUTORIFT_MEMORY_8GB
 
-    elif granules[0].startswith('L'):
-        return AUTORIFT_MEMORY_16GB
+    if granules[0].startswith('N'):
+        return AUTORIFT_MEMORY_32GB
 
-    elif granules[0].startswith('N'):
-        return AUTORIFT_MEMORY_64GB
-
-    return AUTORIFT_MEMORY_32GB
+    return AUTORIFT_MEMORY_16GB  # S1, L
 
 
 def get_insar_isce_burst_memory(job_parameters: dict) -> str:
@@ -96,6 +100,12 @@ def get_vcpus_from_memory(memory: str, mibs_per_vcpu: int = 8000) -> str:
     return str(ceil(int(memory) / mibs_per_vcpu))
 
 
+def get_memory_from_ntasks(job_parameters: dict, mibs_per_vcpu: int = 8000, hold_for_aws: int = 500) -> str:
+    vcpus = job_parameters.get('ntasks', 32)
+    memory = vcpus * mibs_per_vcpu - hold_for_aws
+    return str(int(memory))
+
+
 def lambda_handler(event: dict, _) -> dict:
     job_type, job_parameters = event['job_type'], event['job_parameters']
 
@@ -109,10 +119,19 @@ def lambda_handler(event: dict, _) -> dict:
         omp_num_threads = get_vcpus_from_memory(autorift_memory)
         return get_container_overrides(autorift_memory, omp_num_threads)
 
+    if job_type == 'AUTORIFT_JULIA':
+        autorift_memory = get_autorift_julia_memory(job_parameters)
+        omp_num_threads = get_vcpus_from_memory(autorift_memory)
+        return get_container_overrides(autorift_memory, omp_num_threads)
+
     if job_type == 'RTC_GAMMA' and job_parameters['resolution'] in [10, 20]:
         return get_container_overrides(RTC_GAMMA_10M_MEMORY)
 
     if job_type in ['WATER_MAP', 'WATER_MAP_EQ'] and job_parameters['resolution'] in [10, 20]:
         return get_container_overrides(WATER_MAP_10M_MEMORY)
+
+    if job_type.startswith('PISM'):
+        pism_memory = get_memory_from_ntasks(job_parameters)
+        return get_container_overrides(pism_memory)
 
     return {}
