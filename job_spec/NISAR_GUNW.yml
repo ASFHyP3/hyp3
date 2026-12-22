@@ -40,14 +40,14 @@ NISAR_GUNW:
         type: array
         nullable: true
         default: null
-        description: isce3 runconfig settings to change from the production runconfig, each formatted as KEY=VALUE.
+        description: isce3 runconfig settings to change from the production runconfig. Give each setting as its own list item formatted as KEY=VALUE with no spaces, for example ["processing.rubbersheet.polyfitting.enabled=false"]. Allowed keys and values are listed in the hyp3-isce3 README (https://github.com/ASFHyP3/hyp3-isce3#usage).
         minItems: 1
         example:
           - processing.rubbersheet.polyfitting.enabled=false
         items:
-          description: A runconfig setting and its new value. processing.rubbersheet.polyfitting.enabled=false rubbersheets with the interpolated dense offsets instead of a polynomial fit.
+          description: A runconfig key path and its new value, with no spaces or commas.
           type: string
-          pattern: "^processing\\.rubbersheet\\.polyfitting\\.enabled=(true|false)$"
+          pattern: "^[a-z0-9_.]+=[^\\s,]+$"
           example: processing.rubbersheet.polyfitting.enabled=false
   cost_profiles:
     DEFAULT:
