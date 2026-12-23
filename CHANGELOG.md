@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `hyp3-snow` and `hyp3-snow-test` deployments
 - `NISAR_SWE` job type for retrieving snow water equivalent using NISAR GUNWs.
 
+### Fixed
+- The `get-files` Lambda no longer ignores errors raised while processing a job's `.stac.json` file. Such jobs are now marked as `FAILED` rather than `SUCCEEDED` with an empty or incomplete `files` list. Fixes [#3261](https://github.com/ASFHyP3/hyp3/issues/3261).
+
 ## [10.19.5]
 
 ### Changed

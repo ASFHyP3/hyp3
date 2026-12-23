@@ -238,19 +238,16 @@ def get_stac_info(s3_objects: list[S3Object], bucket: str) -> tuple[S3Object, py
 def organize_files(s3_objects: list[S3Object], bucket: str) -> OrganizedFiles:
     files = organize_files_tags(s3_objects, bucket)
 
-    try:
-        if stac_info := get_stac_info(s3_objects, bucket):
-            stac_s3_object, stac_item = stac_info
-            stac_files = organize_files_stac(stac_item, stac_s3_object['Size'], bucket)
-            files = {
-                'files': stac_files['files'],
-                'browse_images': stac_files['browse_images'],
-                'thumbnail_images': stac_files['thumbnail_images'],
-                'logs': files['logs'],
-                'expiration_time': files['expiration_time'],
-            }
-    except Exception:
-        pass
+    if stac_info := get_stac_info(s3_objects, bucket):
+        stac_s3_object, stac_item = stac_info
+        stac_files = organize_files_stac(stac_item, stac_s3_object['Size'], bucket)
+        files = {
+            'files': stac_files['files'],
+            'browse_images': stac_files['browse_images'],
+            'thumbnail_images': stac_files['thumbnail_images'],
+            'logs': files['logs'],
+            'expiration_time': files['expiration_time'],
+        }
 
     return files
 
