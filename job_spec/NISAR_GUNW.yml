@@ -35,6 +35,20 @@ NISAR_GUNW:
         items:
           type: number
           example: 40.55
+    runconfig_overrides:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: isce3 runconfig settings to change from the production runconfig. Give each setting as its own list item formatted as KEY=VALUE with no spaces, for example ["processing.rubbersheet.polyfitting.enabled=false"]. Allowed keys and values are listed in the hyp3-isce3 README (https://github.com/ASFHyP3/hyp3-isce3#usage).
+        minItems: 1
+        example:
+          - processing.rubbersheet.polyfitting.enabled=false
+        items:
+          description: A runconfig key path and its new value, with no spaces or commas.
+          type: string
+          pattern: "^[a-z0-9_.]+=[^\\s,]+$"
+          example: processing.rubbersheet.polyfitting.enabled=false
   cost_profiles:
     DEFAULT:
       cost: 1.0
@@ -50,6 +64,8 @@ NISAR_GUNW:
         - Ref::bucket_prefix
         - --subset
         - Ref::subset
+        - --runconfig-overrides
+        - Ref::runconfig_overrides
       timeout: 126000  # 35 hours
       compute_environment: Default
       vcpu: 1
