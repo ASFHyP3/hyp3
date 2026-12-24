@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `hyp3-snow` and `hyp3-snow-test` deployments
 - `NISAR_SWE` job type for retrieving snow water equivalent using NISAR GUNWs.
 - Added optional `runconfig_overrides` parameter to the `NISAR_GUNW` job spec to change allowed isce3 runconfig settings, starting with `processing.rubbersheet.polyfitting.enabled`.
+- `PISM_EXECUTE` jobs are now provided with Earthdata Login credentials for access NASA Earthdata.
 
 ## [10.19.5]
 
