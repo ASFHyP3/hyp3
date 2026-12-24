@@ -1,0 +1,101 @@
+NISAR_SNOW_MODEL:
+  required_parameters:
+    - granules
+  parameters:
+    granules:
+      api_schema:
+        description: Name of the NISAR GUNW granule. The model runs over its frame up to its second acquisition.
+        type: array
+        minItems: 1
+        maxItems: 1
+        example:
+          - NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
+        items:
+          anyOf:
+            - description: The name of a NISAR L-band GUNW granule to process
+              type: string
+              pattern: "^NISAR_L2_.._GUNW_"
+              minLength: 123
+              maxLength: 123
+              example: NISAR_L2_PR_GUNW_037_072_A_028_038_2000_SH_20261204T042907_20261204T042942_20261216T042908_20261216T042947_P05036_N_F_J_001
+    model:
+      api_schema:
+        description: Snow model to run, the FSM2 open loop (dart_musa) or iSnobal.
+        type: string
+        default: dart_musa
+        enum:
+          - dart_musa
+          - isnobal
+    forcing:
+      api_schema:
+        description: Weather forcing, MERRA-2 for either model or HRRR for iSnobal.
+        type: string
+        default: merra2
+        enum:
+          - merra2
+          - hrrr
+    bounds:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: Bounds of the model domain on the frame's first run, formatted like [min lon, min lat, max lon, max lat] in EPSG:4326. The box around the GUNW footprint if not given.
+        minItems: 4
+        maxItems: 4
+        example:
+          - -116.15
+          - 43.6
+          - -115.55
+          - 44.05
+        items:
+          type: number
+          example: -116.15
+    resolution:
+      api_schema:
+        description: Model grid spacing in meters on the frame's first run. 30 if not given.
+        type: number
+        nullable: true
+        default: null
+        minimum: 10
+        maximum: 1000
+        example: 30
+    workers:
+      api_schema:
+        description: Number of processes that run the model (dart_musa only).
+        type: integer
+        default: 4
+        minimum: 1
+        maximum: 4
+        example: 4
+  cost_profiles:
+    DEFAULT:
+      cost: 1.0
+  validators: []
+  steps:
+    - name: ''
+      image: 245014313524.dkr.ecr.us-west-2.amazonaws.com/hyp3-snow-modeling
+      command:
+        - ++process
+        - modeling
+        - Ref::granules
+        - --bucket
+        - Ref::bucket
+        - --bucket-prefix
+        - Ref::bucket_prefix
+        - --model
+        - Ref::model
+        - --forcing
+        - Ref::forcing
+        - --bounds
+        - Ref::bounds
+        - --resolution
+        - Ref::resolution
+        - --workers
+        - Ref::workers
+      timeout: 126000  # 35 hours
+      compute_environment: Default
+      vcpu: 4
+      memory: 30500
+      secrets:
+        - EARTHDATA_USERNAME
+        - EARTHDATA_PASSWORD
