@@ -11,6 +11,7 @@ from conftest import list_have_same_elements
 from dynamo.exceptions import (
     InsufficientCreditsError,
     InvalidApplicationStatusError,
+    InvalidBucketPrefixError,
     NotStartedApplicationError,
     PendingApplicationError,
     RejectedApplicationError,
@@ -369,6 +370,21 @@ def test_put_jobs(tables, monkeypatch, approved_user):
             'application_status': APPLICATION_APPROVED,
         }
     ]
+
+
+def test_put_jobs_user_bucket_without_name(tables, approved_user):
+    jobs = dynamo.jobs.put_jobs(approved_user, [{'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/{job_id}'}])
+
+    assert jobs[0]['bucket'] == 'test-bucket-1'
+    assert jobs[0]['bucket_prefix'] == f'prefix/{jobs[0]["job_id"]}'
+
+
+def test_put_jobs_invalid_bucket_prefix(tables, approved_user):
+    with pytest.raises(InvalidBucketPrefixError, match=r"Invalid bucket prefix: 'prefix/{name}'"):
+        dynamo.jobs.put_jobs(approved_user, [{'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/{name}'}])
+
+    with pytest.raises(InvalidBucketPrefixError, match=r"Invalid bucket prefix: 'prefix/{foo}'"):
+        dynamo.jobs.put_jobs(approved_user, [{'name': 'a', 'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/{foo}'}])
 
 
 def test_put_jobs_application_status(tables):
