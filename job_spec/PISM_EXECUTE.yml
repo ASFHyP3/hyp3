@@ -47,6 +47,8 @@ PISM_EXECUTE:
         - --domain
         - Ref::domain
       secrets:
+        - EARTHDATA_USERNAME
+        - EARTHDATA_PASSWORD
         - CDS_API_URL
         - CDS_API_KEY
       timeout: 604800  # 1 week
