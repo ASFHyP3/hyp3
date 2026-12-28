@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added optional `runconfig_overrides` parameter to the `NISAR_GUNW` job spec to change allowed isce3 runconfig settings, starting with `processing.rubbersheet.polyfitting.enabled`.
 - `PISM_EXECUTE` jobs are now provided with Earthdata Login credentials for access NASA Earthdata.
 
+### Fixed
+- The `get-files` Lambda no longer ignores errors raised while processing a job's `.stac.json` file. Such jobs are now marked as `FAILED` rather than `SUCCEEDED` with an empty or incomplete `files` list. Fixes [#3261](https://github.com/ASFHyP3/hyp3/issues/3261).
+
 ## [10.19.5]
 
 ### Changed

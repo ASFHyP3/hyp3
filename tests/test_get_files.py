@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pystac
 import pytest
+from botocore.exceptions import ClientError
 from botocore.response import StreamingBody
 from botocore.stub import Stubber
 
@@ -423,6 +424,50 @@ def test_organize_files_stac_absolute_href(s3_stubber, stac_nisar_cv):
     # Relative hrefs are resolved through get_download_url
     assert urls_by_filename[f'{prefix}_CV.tif'] == f'{base}/{prefix}_CV.tif'
     assert result['browse_images'][1] == f'{base}/{prefix}_CROP_100m.tif'
+
+
+def stub_nisar_cv_job(s3_stubber, stac_key):
+    product_key = 'myJobId/NISAR_047_A_022_HHHH_20260629_20260723_CV.tif'
+    files = [{'Key': product_key, 'Size': 1238694}, {'Key': stac_key, 'Size': 4405}]
+
+    stub_list_files(s3_stubber, 'myJobId', 'myBucket', files)
+    stub_bucket_head(s3_stubber, 'myBucket', 'myRegion')
+    stub_get_object_tagging(s3_stubber, 'myBucket', product_key, 'product')
+    stub_expiration(s3_stubber, 'myBucket', product_key)
+    stub_bucket_head(s3_stubber, 'myBucket', 'myRegion')
+    stub_get_object_tagging(s3_stubber, 'myBucket', stac_key, 'product')
+
+
+def test_lambda_handler_raises_on_invalid_stac(s3_stubber, stac_nisar_cv):
+    stac_dict = json.loads(stac_nisar_cv.read_text())
+    stac_dict['links'] = [link for link in stac_dict['links'] if link['rel'] != 'alternate']
+    stac_nisar_cv.write_text(json.dumps(stac_dict))
+
+    stac_key = 'myJobId/nisar-cv-test.stac.json'
+    stub_nisar_cv_job(s3_stubber, stac_key)
+    stub_get_stac_object(s3_stubber, 'myBucket', stac_key, stac_nisar_cv)
+
+    event = {'job_id': 'myJobId', 'bucket': 'myBucket', 'bucket_prefix': 'myJobId'}
+    with patch('dynamo.jobs.update_job') as mock_update_job:
+        with pytest.raises(ValueError, match=r"^STAC item has no link with rel 'alternate'\.$"):
+            get_files.lambda_handler(event, None)
+        mock_update_job.assert_not_called()
+
+
+def test_lambda_handler_raises_on_stac_download_error(s3_stubber):
+    stac_key = 'myJobId/nisar-cv-test.stac.json'
+    stub_nisar_cv_job(s3_stubber, stac_key)
+    s3_stubber.add_client_error(
+        'get_object',
+        service_error_code='SlowDown',
+        expected_params={'Bucket': 'myBucket', 'Key': stac_key},
+    )
+
+    event = {'job_id': 'myJobId', 'bucket': 'myBucket', 'bucket_prefix': 'myJobId'}
+    with patch('dynamo.jobs.update_job') as mock_update_job:
+        with pytest.raises(ClientError, match=r'SlowDown'):
+            get_files.lambda_handler(event, None)
+        mock_update_job.assert_not_called()
 
 
 @pytest.fixture
