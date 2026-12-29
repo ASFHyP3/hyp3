@@ -386,6 +386,12 @@ def test_put_jobs_invalid_bucket_prefix(tables, approved_user):
     with pytest.raises(InvalidBucketPrefixError, match=r"Invalid bucket prefix: 'prefix/{foo}'"):
         dynamo.jobs.put_jobs(approved_user, [{'name': 'a', 'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/{foo}'}])
 
+    with pytest.raises(InvalidBucketPrefixError, match=r"Invalid bucket prefix: 'prefix/\{name'"):
+        dynamo.jobs.put_jobs(approved_user, [{'name': 'a', 'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/{name'}])
+
+    with pytest.raises(InvalidBucketPrefixError, match=r"Invalid bucket prefix: 'prefix/\}'"):
+        dynamo.jobs.put_jobs(approved_user, [{'name': 'a', 'bucket': 'test-bucket-1', 'bucket_prefix': 'prefix/}'}])
+
 
 def test_put_jobs_application_status(tables):
     payload = [{'name': 'name1'}, {'name': 'name1'}, {'name': 'name2'}]

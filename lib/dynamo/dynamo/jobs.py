@@ -97,6 +97,11 @@ def _format_bucket_prefix(prefix: str, job_id: str, name: str | None) -> str:
             f'Invalid bucket prefix: {prefix!r} refers to {e}, which is not available. '
             'The supported fields are {job_id} and {name} (only for jobs that have a name).'
         ) from e
+    except ValueError as e:
+        raise InvalidBucketPrefixError(
+            f'Invalid bucket prefix: {prefix!r} is not a valid format string: {e}. '
+            'The supported fields are {job_id} and {name} (only for jobs that have a name).'
+        ) from e
 
 
 def _handle_content_bucket(job: dict) -> dict:
