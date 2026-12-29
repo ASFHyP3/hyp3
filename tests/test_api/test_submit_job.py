@@ -215,6 +215,29 @@ def test_submit_job_without_name(client, approved_user):
 
 
 @responses.activate
+def test_submit_job_with_user_bucket_without_name(client, approved_user):
+    login(client, username=approved_user)
+    batch = [{**make_job(name=None), 'bucket': 'foo', 'bucket_prefix': 'bar'}]
+    setup_mock_cmr_response_for_jobs(batch)
+
+    response = submit_batch(client, batch)
+    assert response.status_code == HTTPStatus.OK
+    assert response.json['jobs'][0]['bucket'] == 'foo'
+    assert response.json['jobs'][0]['bucket_prefix'] == 'bar'
+
+
+@responses.activate
+def test_submit_job_with_name_in_bucket_prefix_without_name(client, approved_user):
+    login(client, username=approved_user)
+    batch = [{**make_job(name=None), 'bucket': 'foo', 'bucket_prefix': 'bar/{name}'}]
+    setup_mock_cmr_response_for_jobs(batch)
+
+    response = submit_batch(client, batch)
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert 'Invalid bucket prefix' in response.json['detail']
+
+
+@responses.activate
 def test_submit_job_with_empty_name(client):
     login(client)
     batch = [make_job(name='')]

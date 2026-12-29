@@ -29,6 +29,10 @@ class CustomPrefixForDefaultBucketError(Exception):
     """Raised when a user attempts to use a custom bucket prefix with the default hyp3 content bucket."""
 
 
+class InvalidBucketPrefixError(Exception):
+    """Raised when a user-provided bucket prefix refers to a field that is not available, such as `{name}` for a job without a name."""
+
+
 class InvalidApplicationStatusError(Exception):
     """Raised for an invalid user application status."""
 
