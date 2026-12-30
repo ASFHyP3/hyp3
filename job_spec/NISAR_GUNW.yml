@@ -35,6 +35,25 @@ NISAR_GUNW:
         items:
           type: number
           example: 40.55
+    polarizations:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: Polarizations to process. Both granules must hold each one, and at least one must be HH or VV. By default, every polarization both granules hold is processed.
+        minItems: 1
+        maxItems: 4
+        example:
+          - HH
+        items:
+          description: A polarization to process.
+          type: string
+          enum:
+            - HH
+            - HV
+            - VH
+            - VV
+          example: HH
     runconfig_overrides:
       api_schema:
         type: array
@@ -64,6 +83,8 @@ NISAR_GUNW:
         - Ref::bucket_prefix
         - --subset
         - Ref::subset
+        - --polarizations
+        - Ref::polarizations
         - --runconfig-overrides
         - Ref::runconfig_overrides
       timeout: 126000  # 35 hours
