@@ -1,0 +1,85 @@
+NISAR_RSLC:
+  required_parameters:
+    - granule
+    - frame
+  parameters:
+    granule:
+      api_schema:
+        description: Name of the NISAR L-band L0B (RRSD) granule to focus.
+        type: string
+        pattern: "^NISAR_L0_.._RRSD_"
+        minLength: 78
+        maxLength: 78
+        example: NISAR_L0_PR_RRSD_004_085_D_156S_20251104T023255_20251104T023345_P05023_F_J_001
+    frame:
+      api_schema:
+        description: Number of the NISAR frame to focus. The L0B granule must cover it.
+        type: integer
+        minimum: 1
+        maximum: 176
+        example: 72
+    subset:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: Bounds for extent of processing, formatted like [min lon, min lat, max lon, max lat] in EPSG:4326. A quad-pol granule also needs polarizations of a single transmit, for example [HH, HV].
+        minItems: 4
+        maxItems: 4
+        example:
+          - -115.3
+          - 32.3
+          - -115.1
+          - 32.5
+        items:
+          type: number
+          example: -115.3
+    polarizations:
+      api_schema:
+        type: array
+        nullable: true
+        default: null
+        description: Polarizations to focus. All polarizations in the granule are focused by default.
+        minItems: 1
+        maxItems: 4
+        example:
+          - HH
+        items:
+          description: A polarization to focus.
+          type: string
+          enum:
+            - HH
+            - HV
+            - VH
+            - VV
+          example: HH
+  cost_profiles:
+    DEFAULT:
+      cost: 1.0
+  validators: []
+  steps:
+    - name: ''
+      image: ghcr.io/asfhyp3/hyp3-isce3
+      image_tag: latest-gpu  # the CUDA build has its own tags
+      command:
+        - ++process
+        - focus_l0b
+        - Ref::granule
+        - --frame
+        - Ref::frame
+        - --bucket
+        - Ref::bucket
+        - --bucket-prefix
+        - Ref::bucket_prefix
+        - --subset
+        - Ref::subset
+        - --polarizations
+        - Ref::polarizations
+      timeout: 72000  # 20 hours
+      compute_environment: NisarFocus
+      vcpu: 1
+      gpu: 1
+      memory: 120000
+      secrets:
+        - EARTHDATA_USERNAME
+        - EARTHDATA_PASSWORD
