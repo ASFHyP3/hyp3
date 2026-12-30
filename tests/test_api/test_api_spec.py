@@ -43,7 +43,7 @@ def test_invalid_cookie(client):
         assert 'Invalid authorization cookie provided' in response.json['detail']
 
 
-def test_invalid_bearer(client):
+def test_invalid_bearer(client, mock_edl_jwks):
     for uri in ENDPOINTS:
         response = client.get(uri, headers={'Authorization': 'Bearer BAD TOKEN'})
         assert response.status_code == HTTPStatus.UNAUTHORIZED
