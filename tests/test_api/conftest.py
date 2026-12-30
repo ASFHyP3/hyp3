@@ -7,6 +7,7 @@ from datetime import date, timedelta
 import jwt
 import pytest
 import responses
+from cryptography.hazmat.primitives.asymmetric import rsa
 
 from hyp3_api import CMR_URL, app
 
@@ -27,6 +28,19 @@ CMR_URL_RE = re.compile(f'{CMR_URL}.*')
 def client():
     with app.test_client() as test_client:
         yield test_client
+
+
+@pytest.fixture(scope='session')
+def edl_private_key():
+    return rsa.generate_private_key(public_exponent=65537, key_size=2048)
+
+
+@pytest.fixture
+def mock_edl_jwks(edl_private_key, monkeypatch):
+    # Serve our own public key in place of EDL's, so that tests can sign bearer tokens and don't need the network
+    jwk = jwt.algorithms.RSAAlgorithm.to_jwk(edl_private_key.public_key(), as_dict=True)
+    jwks = {'keys': [{**jwk, 'kid': 'edljwtpubkey_ops', 'alg': 'RS256', 'use': 'sig'}]}
+    monkeypatch.setattr(jwt.PyJWKClient, 'fetch_data', lambda self: jwks)
 
 
 def login(client, username=DEFAULT_USERNAME, access_token=DEFAULT_ACCESS_TOKEN):
